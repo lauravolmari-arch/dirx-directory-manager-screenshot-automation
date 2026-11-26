@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.dirx.training</groupId>
+    <artifactId>directory-manager-automation</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <dirx.manager.home>
+            C:\Program Files\DirX\Directory Managerv33
+        </dirx.manager.home>
+    </properties>
+
+    <dependencies>
+
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-swing</artifactId>
+            <version>3.17.1</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.16.0</version>
+                <configuration>
+                    <release>21</release>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+
+                <configuration>
+
+                    <systemPropertyVariables>
+
+                        <dirx.manager.home>
+                            ${dirx.manager.home}
+                        </dirx.manager.home>
+
+                        <user.dir>
+                            ${dirx.manager.home}
+                        </user.dir>
+
+                        <sun.java2d.uiScale>1.0</sun.java2d.uiScale>
+
+                        <swing.useSystemFontSettings>
+                            false
+                        </swing.useSystemFontSettings>
+
+                        <user.language>en</user.language>
+
+                        <dirxjdiscover.home>
+                            ${dirx.manager.home}
+                        </dirxjdiscover.home>
+
+                        <dirxjdiscover.resourcesDirectory>
+                            ${dirx.manager.home}\resources
+                        </dirxjdiscover.resourcesDirectory>
+
+                    </systemPropertyVariables>
+
+                    <argLine>
+                        -Xmx512m
+                        --add-opens=java.desktop/java.awt=ALL-UNNAMED
+                        --add-opens=java.desktop/javax.swing=ALL-UNNAMED
+                        --add-opens=java.desktop/javax.swing.plaf.basic=ALL-UNNAMED
+                        --add-opens=java.desktop/sun.awt.dnd=ALL-UNNAMED
+                        --add-opens=java.datatransfer/java.awt.datatransfer=ALL-UNNAMED
+                        --add-opens=java.base/java.lang=ALL-UNNAMED
+                        --add-opens=java.base/java.lang.reflect=ALL-UNNAMED
+                        --add-opens=java.base/java.util=ALL-UNNAMED
+                        --add-opens=java.xml/com.sun.org.apache.xml.internal.serialize=ALL-UNNAMED
+                    </argLine>
+
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>
