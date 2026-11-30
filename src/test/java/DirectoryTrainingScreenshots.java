@@ -11,7 +11,6 @@ public class DirectoryTrainingScreenshots {
         
         prepareDXDSlideSet06Slide018Screenshot(driver);
 
-        java.awt.Window mainWindow = driver.findMainWindow();
         driver.setMainWindowBounds(50, 40, 1400, 750);
 
         driver.selectTabByTitle("My-Company");
@@ -19,9 +18,6 @@ public class DirectoryTrainingScreenshots {
 
         driver.selectMainNavigation("monitor");
         Thread.sleep(3000);
-
-        javax.swing.JTree tree = driver.findMainTree();
-        System.out.println("Monitoring tree found.");
 
         driver.selectTreePath("DSA", "Audit", "Evaluate Current");
         Thread.sleep(3000);
@@ -127,7 +123,7 @@ public class DirectoryTrainingScreenshots {
      * @throws Exception If an error occurs during preparation
      */
       public void runDXDSlideSet06Slide04Screenshot(DirectoryManagerDriver driver) throws Exception {
-        java.awt.Window mainWindow = driver.findMainWindow();
+        
         driver.setMainWindowBounds(50, 40, 1400, 750);
 
         driver.selectTabByTitle("My-Company");
@@ -151,7 +147,7 @@ public class DirectoryTrainingScreenshots {
     * @throws Exception If an error occurs during preparation
     */
     public void runDXDSlideSet06Slide05Screenshot(DirectoryManagerDriver driver) throws Exception {
-        java.awt.Window mainWindow = driver.findMainWindow();
+        
         driver.setMainWindowBounds(50, 40, 1400, 750);
 
         driver.selectTabByTitle("Home");
@@ -174,7 +170,7 @@ public class DirectoryTrainingScreenshots {
      * @throws Exception If an error occurs during preparation
      */
     public void runDXDSlideSet06Slide09Screenshot(DirectoryManagerDriver driver) throws Exception {
-        java.awt.Window mainWindow = driver.findMainWindow();
+        
         driver.setMainWindowBounds(50, 40, 1400, 750);
 
         driver.selectTabByTitle("Home");
@@ -272,7 +268,7 @@ public class DirectoryTrainingScreenshots {
      * @throws Exception If an error occurs during preparation
      */
     public void runDXDSlideSet06Slide10Screenshot(DirectoryManagerDriver driver) throws Exception {
-        java.awt.Window mainWindow = driver.findMainWindow();
+       
         driver.setMainWindowBounds(50, 40, 1400, 750);
 
         driver.selectTabByTitle("My-Company");
@@ -294,7 +290,7 @@ public class DirectoryTrainingScreenshots {
      * @throws Exception If an error occurs during preparation
      */
     public void runDXDSlideSet06Slide12Screenshot(DirectoryManagerDriver driver) throws Exception {
-        java.awt.Window mainWindow = driver.findMainWindow();
+        
         driver.setMainWindowBounds(50, 40, 1400, 800);
 
         driver.selectTabByTitle("My-Company");
@@ -325,7 +321,7 @@ public class DirectoryTrainingScreenshots {
      * @throws Exception If an error occurs during preparation
      */
     public void runDXDSlideSet06Slide13Screenshot(DirectoryManagerDriver driver) throws Exception {
-        java.awt.Window mainWindow = driver.findMainWindow();
+        
         driver.setMainWindowBounds(50, 40, 1400, 800);
 
         driver.selectTabByTitle("My-Company");
@@ -358,7 +354,7 @@ public class DirectoryTrainingScreenshots {
      * @throws Exception If an error occurs during preparation
      */
     public void runDXDSlideSet06Slide14Screenshot(DirectoryManagerDriver driver) throws Exception {
-        java.awt.Window mainWindow = driver.findMainWindow();
+        
         driver.setMainWindowBounds(50, 40, 1400, 800);
 
         driver.selectTabByTitle("My-Company");
@@ -390,12 +386,12 @@ public class DirectoryTrainingScreenshots {
      * @throws Exception If an error occurs during preparation
      */
     public void runDXDSlideSet06Slide16Screenshot(DirectoryManagerDriver driver) throws Exception {
-        java.awt.Window mainWindow = driver.findMainWindow();
+       
         driver.setMainWindowBounds(50, 40, 1400, 800);
 
         driver.selectTabByTitle("Home");
 
-        // TODO auf meinem Testsystem ist kein scripts Folder
+        // TODO There is no script folder on my testing machine 
         Thread.sleep(1000);
         driver.selectMainNavigation("scripts");
         Thread.sleep(2000);
