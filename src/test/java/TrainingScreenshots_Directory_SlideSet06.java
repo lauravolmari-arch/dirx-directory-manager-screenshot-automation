@@ -1,4 +1,4 @@
-public class DirectoryTrainingScreenshots {
+public class TrainingScreenshotsDirectory_SlideSet06 {
 
      /**
      * Takes a screenshot of the Directory Manager for the DXD Slide Set 06 Slide 018
@@ -7,9 +7,9 @@ public class DirectoryTrainingScreenshots {
      * @param driver The DirectoryManagerDriver instance
      * @throws Exception If an error occurs during preparation
      */
-    public void runDXDSlideSet06Slide018Screenshot(DirectoryManagerDriver driver) throws Exception {
+    public void runDXDSlideSet06Slide18Screenshot(DirectoryManagerDriver driver) throws Exception {
         
-        prepareDXDSlideSet06Slide018Screenshot(driver);
+        prepareDXDSlideSet06Slide18Screenshot(driver);
 
         driver.setMainWindowBounds(50, 40, 1400, 750);
 
@@ -38,7 +38,7 @@ public class DirectoryTrainingScreenshots {
      * @param driver The DirectoryManagerDriver instance
      * @throws Exception If an error occurs during preparation
      */
-      private void prepareDXDSlideSet06Slide018Screenshot(DirectoryManagerDriver driver) throws Exception {
+      private void prepareDXDSlideSet06Slide18Screenshot(DirectoryManagerDriver driver) throws Exception {
         java.awt.Window mainWindow = driver.findMainWindow();
 
         driver.selectTabByTitle("My-Company");
