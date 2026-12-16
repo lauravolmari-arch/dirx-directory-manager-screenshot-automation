@@ -10,15 +10,22 @@ import javax.swing.InputMap;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JMenuItem;
 import javax.swing.JPasswordField;
+import javax.swing.JPopupMenu;
+import javax.swing.JRadioButton;
+import javax.swing.JScrollBar;
+import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.JTree;
 import javax.swing.ListModel;
+import javax.swing.SwingUtilities;
 import javax.swing.text.JTextComponent;
 import javax.swing.tree.TreeModel;
 import javax.swing.tree.TreePath;
+
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Rectangle;
@@ -26,11 +33,13 @@ import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
+
 import java.io.File;
 import java.lang.reflect.Method;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Path;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -326,6 +335,32 @@ public class DirectoryManagerDriver {
         return null;
     }
 
+    public void scrollMainTreeToBottom() {
+
+        JTree tree = findMainTree();
+
+        GuiActionRunner.execute(() -> {
+
+            int rowCount = tree.getRowCount();
+
+            if (rowCount == 0) {
+                throw new IllegalStateException(
+                    "Main tree contains no visible rows."
+                );
+            }
+
+            int lastRow = rowCount - 1;
+
+            tree.scrollRowToVisible(lastRow);
+        });
+
+        robot.waitForIdle();
+
+        System.out.println(
+            "Scrolled main tree to bottom."
+        );
+    }
+
     public void waitUntilWindowIsClosed(Window window, long timeoutMilliseconds)
             throws InterruptedException {
         long deadline = System.currentTimeMillis() + timeoutMilliseconds;
@@ -474,6 +509,35 @@ public class DirectoryManagerDriver {
         }
 
         return null;
+    }
+
+    public void selectRadioButton(
+        Component root,
+        String buttonText) {
+
+        AbstractButton button =
+                findButton(root, buttonText);
+
+        if (button == null) {
+            throw new IllegalStateException(
+                    "Radio button not found: " + buttonText
+            );
+        }
+
+        if (!(button instanceof JRadioButton)) {
+            throw new IllegalStateException(
+                    "Component is not a radio button: "
+                    + buttonText
+            );
+        }
+
+        robot.click(button);
+        robot.waitForIdle();
+
+        System.out.println(
+                "Selected radio button: "
+                + buttonText
+        );
     }
 
     public void doubleClickTableEntry(
@@ -743,6 +807,184 @@ public class DirectoryManagerDriver {
         });
     }
 
+    public void rightClickTreePath(
+        String... displayNames) throws Exception {
+
+        JTree tree = findMainTree();
+
+        TreePath path =
+                findTreePath(
+                        tree,
+                        displayNames
+                );
+
+        Rectangle bounds =
+                GuiActionRunner.execute(() -> {
+
+                    tree.setSelectionPath(path);
+                    tree.scrollPathToVisible(path);
+
+                    return tree.getPathBounds(path);
+                });
+
+        if (bounds == null) {
+            throw new IllegalStateException(
+                    "Tree path not visible: "
+                    + String.join(" -> ", displayNames)
+            );
+        }
+
+        java.awt.Point treeLocation =
+                tree.getLocationOnScreen();
+
+        int screenX =
+                treeLocation.x
+                + bounds.x
+                + bounds.width / 2;
+
+        int screenY =
+                treeLocation.y
+                + bounds.y
+                + bounds.height / 2;
+
+        java.awt.Robot awtRobot =
+                new java.awt.Robot();
+
+        awtRobot.mouseMove(
+                screenX,
+                screenY
+        );
+
+        awtRobot.mousePress(
+                java.awt.event.InputEvent.BUTTON3_DOWN_MASK
+        );
+
+        awtRobot.mouseRelease(
+                java.awt.event.InputEvent.BUTTON3_DOWN_MASK
+        );
+
+        robot.waitForIdle();
+
+        System.out.println(
+                "Right-clicked tree path: "
+                + String.join(" -> ", displayNames)
+        );
+    }
+
+    public void clickPopupMenuItem(String itemText) {
+
+        JPopupMenu popupMenu =
+                findVisiblePopupMenu();
+
+        if (popupMenu == null) {
+            throw new IllegalStateException(
+                    "No visible popup menu found."
+            );
+        }
+
+        JMenuItem menuItem =
+                findMenuItem(
+                        popupMenu,
+                        itemText
+                );
+
+        if (menuItem == null) {
+            throw new IllegalStateException(
+                    "Popup menu item not found: "
+                    + itemText
+            );
+        }
+
+        robot.click(menuItem);
+        robot.waitForIdle();
+
+        System.out.println(
+                "Clicked popup menu item: "
+                + itemText
+        );
+    }
+
+    private JPopupMenu findVisiblePopupMenu() {
+
+        for (Window window : Window.getWindows()) {
+
+            JPopupMenu popup =
+                    findVisiblePopupMenu(window);
+
+            if (popup != null) {
+                return popup;
+            }
+        }
+
+        return null;
+    }
+
+    private JPopupMenu findVisiblePopupMenu(
+        Component root) {
+
+        if (root instanceof JPopupMenu) {
+
+            JPopupMenu popup =
+                    (JPopupMenu) root;
+
+            if (popup.isShowing()) {
+                return popup;
+            }
+        }
+
+        if (root instanceof Container) {
+
+            for (Component child :
+                    ((Container) root).getComponents()) {
+
+                JPopupMenu result =
+                        findVisiblePopupMenu(child);
+
+                if (result != null) {
+                    return result;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private JMenuItem findMenuItem(
+        Component root,
+        String itemText) {
+
+        if (root instanceof JMenuItem) {
+
+            JMenuItem item =
+                    (JMenuItem) root;
+
+            if (itemText.equals(item.getText())
+                    && item.isShowing()) {
+
+                return item;
+            }
+        }
+
+        if (root instanceof Container) {
+
+            for (Component child :
+                    ((Container) root).getComponents()) {
+
+                JMenuItem result =
+                        findMenuItem(
+                                child,
+                                itemText
+                        );
+
+                if (result != null) {
+                    return result;
+                }
+            }
+        }
+
+        return null;
+    }
+
     public Window findVisibleWindowByClassName(
         String className) {
 
@@ -787,37 +1029,14 @@ public class DirectoryManagerDriver {
                         bounds.height - cropTop - cropBottom
                 );
 
-        java.awt.Robot screenshotRobot =
-                new java.awt.Robot();
-
-        BufferedImage image =
-                screenshotRobot.createScreenCapture(
-                        captureBounds
-                );
-
-        File outputDir =
-                new File("C:\\DirX-Automation\\screenshots");
-
+        BufferedImage image = new java.awt.Robot().createScreenCapture(captureBounds);
+        File outputDir = new File("C:\\DirX-Automation\\screenshots");
         if (!outputDir.exists()) {
             outputDir.mkdirs();
         }
-
-        File outputFile =
-                new File(
-                        outputDir,
-                        fileName
-                );
-
-        ImageIO.write(
-                image,
-                "png",
-                outputFile
-        );
-
-        System.out.println(
-                "Window screenshot saved: "
-                + outputFile.getAbsolutePath()
-        );
+        File outputFile = new File(outputDir, fileName);
+        ImageIO.write(image, "png", outputFile);
+        System.out.println("Screenshot saved: " + outputFile.getAbsolutePath());
     }
 
     private Component findComponentByClassName(
@@ -1537,6 +1756,200 @@ public class DirectoryManagerDriver {
             }
         }
         return null;
+    }
+
+    public void searchSchema(
+        String schemaElement,
+        String searchFor,
+        String operator,
+        String searchValue) {
+
+        Component searchPanel =
+                findComponentByName(
+                        mainWindow,
+                        "dirxmanagerschemasearch"
+                );
+
+        if (searchPanel == null) {
+            throw new IllegalStateException(
+                    "Schema search panel not found."
+            );
+        }
+
+        List<JComboBox<?>> comboBoxes =
+                findAllComboBoxes(searchPanel);
+
+        if (comboBoxes.size() < 4) {
+            throw new IllegalStateException(
+                    "Expected at least 4 combo boxes in schema search, "
+                    + "but found " + comboBoxes.size()
+            );
+        }
+
+        JComboBox<?> schemaElementBox =
+                comboBoxes.get(0);
+
+        JComboBox<?> searchForBox =
+                comboBoxes.get(1);
+
+        JComboBox<?> operatorBox =
+                comboBoxes.get(2);
+
+        /*
+        * comboBoxes.get(3) is the JHistoryComboBox
+        * containing the actual search text field.
+        */
+
+        JTextComponent searchField =
+                findChildByType(
+                        comboBoxes.get(3),
+                        JTextComponent.class
+                );
+
+        if (searchField == null) {
+            throw new IllegalStateException(
+                    "Schema search text field not found."
+            );
+        }
+
+        GuiActionRunner.execute(() -> {
+            schemaElementBox.setSelectedItem(schemaElement);
+            searchForBox.setSelectedItem(searchFor);
+            operatorBox.setSelectedItem(operator);
+        });
+
+        JTextComponentFixture searchFixture =
+                new JTextComponentFixture(
+                        robot,
+                        searchField
+                );
+
+        searchFixture.setText(searchValue);
+
+        clickButton(
+                searchPanel,
+                "Search"
+        );
+
+        robot.waitForIdle();
+
+        System.out.println(
+                "Schema search executed: "
+                + schemaElement
+                + " | "
+                + searchFor
+                + " | "
+                + operator
+                + " | "
+                + searchValue
+        );
+    }
+
+    public Component findComponentByName(
+        Component root,
+        String componentName) {
+
+        if (root == null) {
+            return null;
+        }
+
+        if (componentName.equals(root.getName())) {
+            return root;
+        }
+
+        if (root instanceof Container) {
+
+            for (Component child :
+                    ((Container) root).getComponents()) {
+
+                Component result =
+                        findComponentByName(
+                                child,
+                                componentName
+                        );
+
+                if (result != null) {
+                    return result;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public void scrollMainTree(int rows) {
+
+        JTree tree = findMainTree();
+
+        GuiActionRunner.execute(() -> {
+
+            JScrollPane scrollPane =
+                    (JScrollPane) SwingUtilities.getAncestorOfClass(
+                            JScrollPane.class,
+                            tree
+                    );
+
+            if (scrollPane == null) {
+                throw new IllegalStateException(
+                        "ScrollPane for main tree not found."
+                );
+            }
+
+            JScrollBar scrollBar =
+                    scrollPane.getVerticalScrollBar();
+
+            int rowHeight = tree.getRowHeight();
+
+            // Fallback if row height is calculated dynamically
+            if (rowHeight <= 0) {
+                rowHeight = tree.getFontMetrics(
+                        tree.getFont()
+                ).getHeight();
+            }
+
+            int scrollAmount = rows * rowHeight;
+
+            int newValue = Math.max(
+                    scrollBar.getMinimum(),
+                    Math.min(
+                            scrollBar.getMaximum()
+                                    - scrollBar.getVisibleAmount(),
+                            scrollBar.getValue() + scrollAmount
+                    )
+            );
+
+            scrollBar.setValue(newValue);
+        });
+
+        robot.waitForIdle();
+
+        System.out.println(
+                "Scrolled main tree by " + rows + " rows."
+        );
+    }
+
+    private List<JComboBox<?>> findAllComboBoxes(
+        Component root) {
+
+        List<JComboBox<?>> result =
+                new ArrayList<>();
+
+        if (root instanceof JComboBox<?>) {
+            result.add((JComboBox<?>) root);
+        }
+
+        if (root instanceof Container) {
+
+            for (Component child :
+                    ((Container) root).getComponents()) {
+
+                result.addAll(
+                        findAllComboBoxes(child)
+                );
+            }
+        }
+
+        return result;
     }
 
     public void openSearchBar(JTextComponent rCodeEditor) throws InterruptedException {

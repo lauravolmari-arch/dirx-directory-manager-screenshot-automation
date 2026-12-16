@@ -26,7 +26,33 @@ public class SwingTestDirectoryManager {
 
         driver.findMainWindow();
     }
+
+    @Ignore
+    @Test
+    public void createScreenshotsDXDSlideSet03() throws Exception {
+
+        TrainingScreenshots_Directory_SlideSet03 screenshots =
+            new TrainingScreenshots_Directory_SlideSet03();
+
+        screenshots.runDXDSlideSet03Slide18Screenshot(driver);
+        screenshots.runDXDSlideSet03Slide19Screenshot(driver);
+    }
  
+    @Test
+    public void createScreenshotsDXDSlideSet04() throws Exception {
+
+        TrainingScreenshots_Directory_SlideSet04 screenshots =
+            new TrainingScreenshots_Directory_SlideSet04();
+
+        //screenshots.runDXDSlideSet04Slide04Screenshot(driver);
+        //screenshots.runDXDSlideSet04Slide10Screenshot(driver);
+        //screenshots.runDXDSlideSet04Slide11Screenshot(driver);
+        //screenshots.runDXDSlideSet04Slide14Screenshot(driver);
+        //screenshots.runDXDSlideSet04Slide15_16_17Screenshot(driver);
+        screenshots.runDXDSlideSet04Slide18Screenshot(driver);
+    }
+ 
+    @Ignore 
     @Test
     public void createScreenshotsDXDSlideSet06() throws Exception {
 

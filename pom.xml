@@ -57,6 +57,10 @@
 
                 <configuration>
 
+                    <includes>
+                        <include>**/SwingTestDirectoryManager.java</include>
+                    </includes>
+
                     <systemPropertyVariables>
 
                         <dirx.manager.home>

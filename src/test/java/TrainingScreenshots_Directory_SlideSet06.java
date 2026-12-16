@@ -1,4 +1,4 @@
-public class TrainingScreenshotsDirectory_SlideSet06 {
+public class TrainingScreenshots_Directory_SlideSet06 {
 
      /**
      * Takes a screenshot of the Directory Manager for the DXD Slide Set 06 Slide 018
@@ -112,7 +112,9 @@ public class TrainingScreenshotsDirectory_SlideSet06 {
             "OK"
         );
 
-        Thread.sleep(1000); 
+        Thread.sleep(500); 
+
+        driver.selectTabByComponentName("treepanel");
     }
 
     /**
