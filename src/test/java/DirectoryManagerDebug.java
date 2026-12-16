@@ -1,3 +1,4 @@
+import org.assertj.swing.edt.GuiActionRunner;
 import org.junit.Ignore;
 import org.junit.Test;
 
@@ -10,6 +11,7 @@ import javax.swing.JList;
 import javax.swing.JScrollBar;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
+import javax.swing.JTree;
 import javax.swing.KeyStroke;
 import javax.swing.ListModel;
 import javax.swing.text.JTextComponent;
@@ -439,11 +441,22 @@ public class DirectoryManagerDebug {
         }
     }
 
-    public static void printTreeContents(javax.swing.JTree tree) {
-        System.out.println("=== TREE CONTENTS ===");
-        TreeModel model = tree.getModel();
-        printTreeNode(model, model.getRoot(), 0);
-        System.out.println("=====================");
+    public static void printTreeContents(JTree tree) {
+
+        GuiActionRunner.execute(() -> {
+
+            System.out.println("=== TREE CONTENTS ===");
+
+            TreeModel model = tree.getModel();
+
+            printTreeNode(
+                model,
+                model.getRoot(),
+                0
+            );
+
+            System.out.println("=====================");
+        });
     }
 
     private static void printTreeNode(TreeModel model, Object node, int level) {

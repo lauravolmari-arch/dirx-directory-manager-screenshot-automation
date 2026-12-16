@@ -58,7 +58,8 @@ public class TrainingScreenshots_Directory_SlideSet06 {
         driver.searchDirectoryEntry(
             "cn",
             "begins with",
-            "abele"
+            "abele",
+            "(any)"
         );
 
         driver.clickButton(

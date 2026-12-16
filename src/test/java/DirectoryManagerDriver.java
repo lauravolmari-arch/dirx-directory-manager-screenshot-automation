@@ -20,9 +20,11 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.JTree;
+import javax.swing.ListCellRenderer;
 import javax.swing.ListModel;
 import javax.swing.SwingUtilities;
 import javax.swing.text.JTextComponent;
+import javax.swing.tree.TreeCellRenderer;
 import javax.swing.tree.TreeModel;
 import javax.swing.tree.TreePath;
 
@@ -795,7 +797,7 @@ public class DirectoryManagerDriver {
             Object currentNode = root;
 
             for (String displayName : displayNames) {
-                Object matchingChild = findDirectChild(model, currentNode, displayName);
+                Object matchingChild = findDirectChild(tree,model, currentNode, displayName);
                 if (matchingChild == null) {
                     throw new IllegalStateException("Tree node not found below "
                             + getDisplayName(currentNode) + ": " + displayName);
@@ -1092,92 +1094,192 @@ public class DirectoryManagerDriver {
         return null;
     }
 
-    public void searchDirectoryEntry(
-        String attribute,
-        String searchType,
-        String value) {
+    private <T> void selectComboBoxItem(
+        JComboBox<T> comboBox,
+        String expectedValue,
+        String controlName) {
 
-        Component attributeContainer =
-                findComponentByClassName(
-                        getMainWindow(),
-                        "siemens.DirXjdiscover.api.ldap.beans.JLdapFilterAttribute"
+        ListCellRenderer<? super T> renderer = comboBox.getRenderer();
+
+        for (int i = 0; i < comboBox.getItemCount(); i++) {
+            T item = comboBox.getItemAt(i);
+            String displayText = String.valueOf(item);
+
+            if (renderer != null) {
+                Component rendered = renderer.getListCellRendererComponent(
+                        new JList<T>(),
+                        item,
+                        i,
+                        false,
+                        false
                 );
 
-        Component typeContainer =
-                findComponentByClassName(
-                        getMainWindow(),
-                        "siemens.DirXjdiscover.api.ldap.beans.JLdapFilterType"
-                );
+                if (rendered instanceof JLabel) {
+                    displayText = ((JLabel) rendered).getText();
+                }
+            }
 
-        Component valueContainer =
-                findComponentByClassName(
-                        getMainWindow(),
-                        "siemens.DirXjdiscover.api.ldap.beans.JLdapFilterValue"
-                );
-
-        if (attributeContainer == null
-                || typeContainer == null
-                || valueContainer == null) {
-
-            throw new IllegalStateException(
-                    "Directory search controls not found."
-            );
+            if (expectedValue.equals(displayText)
+                    || expectedValue.equals(String.valueOf(item))) {
+                comboBox.setSelectedItem(item);
+                return;
+            }
         }
 
-        JComboBox<?> attributeBox =
-                findChildByType(
-                        attributeContainer,
-                        JComboBox.class
-                );
-
-        JComboBox<?> searchTypeBox =
-                findChildByType(
-                        typeContainer,
-                        JComboBox.class
-                );
-
-        JTextComponent valueField =
-                findChildByType(
-                        valueContainer,
-                        JTextComponent.class
-                );
-
-        if (attributeBox == null
-                || searchTypeBox == null
-                || valueField == null) {
-
-            throw new IllegalStateException(
-                    "Directory search input controls not found."
-            );
-        }
-
-        GuiActionRunner.execute(() -> {
-            attributeBox.setSelectedItem(attribute);
-            searchTypeBox.setSelectedItem(searchType);
-        });
-
-        JTextComponentFixture valueFixture =
-                new JTextComponentFixture(
-                        robot,
-                        valueField
-                );
-
-        valueFixture.setText(value);
-
-        clickButton(
-                getMainWindow(),
-                "Search"
-        );
-
-        System.out.println(
-                "Directory search: "
-                + attribute
-                + " "
-                + searchType
-                + " "
-                + value
+        throw new IllegalStateException(
+                controlName + " not found: " + expectedValue
         );
     }
+
+    private String getTreeNodeText(
+        JTree tree,
+        Object node) {
+
+        TreeCellRenderer renderer =
+                tree.getCellRenderer();
+
+        Component component =
+                renderer.getTreeCellRendererComponent(
+                        tree,
+                        node,
+                        false,
+                        false,
+                        true,
+                        0,
+                        false
+                );
+
+        if (component instanceof JLabel) {
+            return ((JLabel) component).getText();
+        }
+
+        return getDisplayName(node);
+    }
+
+    public void selectFirstTreeNode() {
+
+        JTree tree = findMainTree();
+
+        GuiActionRunner.execute(() -> {
+
+            if (tree.getRowCount() == 0) {
+                throw new IllegalStateException(
+                    "Main tree contains no visible nodes."
+                );
+            }
+
+            tree.setSelectionRow(0);
+            tree.scrollRowToVisible(0);
+        });
+
+        robot.waitForIdle();
+
+        System.out.println("Selected first tree node.");
+    }
+
+        public void searchDirectoryEntry(
+        String attribute,
+        String searchType,
+        String value,
+        String objectClass) {
+
+        Window window = getMainWindow();
+        Component attributeContainer = findComponentByClassName(
+            window,
+            "siemens.DirXjdiscover.api.ldap.beans.JLdapFilterAttribute"
+        );
+        Component typeContainer = findComponentByClassName(
+            window,
+            "siemens.DirXjdiscover.api.ldap.beans.JLdapFilterType"
+        );
+        Component valueContainer = findComponentByClassName(
+            window,
+            "siemens.DirXjdiscover.api.ldap.beans.JLdapFilterValue"
+        );
+
+        if (attributeContainer == null
+            || typeContainer == null
+            || valueContainer == null) {
+            throw new IllegalStateException(
+                "Directory search controls not found."
+            );
+        }
+
+        JComboBox<?> attributeBox = findChildByType(
+            attributeContainer,
+            JComboBox.class
+        );
+        JComboBox<?> searchTypeBox = findChildByType(
+            typeContainer,
+            JComboBox.class
+        );
+        JTextComponent valueField = findChildByType(
+            valueContainer,
+            JTextComponent.class
+        );
+
+        if (attributeBox == null
+            || searchTypeBox == null
+            || valueField == null) {
+            throw new IllegalStateException(
+                "Directory search input controls not found."
+            );
+        }
+
+        JComboBox<?> objectClassBox = null;
+        if (objectClass != null && !objectClass.isBlank()) {
+            Component objectClassContainer = findComponentByClassName(
+                window,
+                "siemens.DirXjdiscover.api.ldap.beans.JLdapFilterObjectClass"
+            );
+
+            if (objectClassContainer == null) {
+            throw new IllegalStateException(
+                "Object Class control not found."
+            );
+            }
+
+            objectClassBox = findChildByType(
+                objectClassContainer,
+                JComboBox.class
+            );
+            if (objectClassBox == null) {
+            throw new IllegalStateException(
+                "Object Class ComboBox not found."
+            );
+            }
+        }
+
+        JComboBox<?> finalObjectClassBox = objectClassBox;
+        GuiActionRunner.execute(() -> {
+            selectComboBoxItem(attributeBox, attribute, "Attribute");
+            selectComboBoxItem(searchTypeBox, searchType, "Search type");
+            if (finalObjectClassBox != null) {
+            selectComboBoxItem(
+                finalObjectClassBox,
+                objectClass,
+                "Object Class"
+            );
+            }
+        });
+
+        new JTextComponentFixture(robot, valueField).setText(value);
+
+        clickButton(window, "Search");
+        robot.waitForIdle();
+
+        System.out.println(
+            "Directory search: "
+            + attribute
+            + " "
+            + searchType
+            + " "
+            + value
+            + (objectClass != null && !objectClass.isBlank()
+                ? " | Object Class: " + objectClass
+                : "")
+        );
+        }
 
     public void selectTabByTitle(String tabTitle) {
 
@@ -1712,13 +1814,29 @@ public class DirectoryManagerDriver {
         return null;
     }
 
-    private Object findDirectChild(TreeModel model, Object parent, String expectedDisplayName) {
-        for (int index = 0; index < model.getChildCount(parent); index++) {
+    private Object findDirectChild(
+        JTree tree,
+        TreeModel model,
+        Object parent,
+        String expectedDisplayName) {
+
+        int childCount = model.getChildCount(parent);
+
+        for (int index = 0; index < childCount; index++) {
+
             Object child = model.getChild(parent, index);
+
+            // Existing lookup: preserve working behavior
             if (expectedDisplayName.equals(getDisplayName(child))) {
                 return child;
             }
+
+            // Fallback: use the visible text from the tree renderer
+            if (expectedDisplayName.equals(getTreeNodeText(tree, child))) {
+                return child;
+            }
         }
+
         return null;
     }
 

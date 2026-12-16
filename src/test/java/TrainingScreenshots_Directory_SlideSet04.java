@@ -60,6 +60,17 @@ public class TrainingScreenshots_Directory_SlideSet04 {
         driver.takeWindowScreenshot(driver.getMainWindow(), "DXD_04_Slide010_02.png", 
         7, 245, 0, 138);
 
+   
+      java.awt.Window propertiesDialog =
+        driver.findVisibleWindowByClassName(
+            "siemens.DirXjdiscover.api.nodes.customizer.NodeCustomizerDialog"
+        );
+
+        driver.clickButton(
+            propertiesDialog,
+            "Cancel"
+        ); 
+
         driver.collapseTreePath("Schema","Attributes");
 
         Thread.sleep(1000);
@@ -251,7 +262,8 @@ public class TrainingScreenshots_Directory_SlideSet04 {
         driver.searchDirectoryEntry(
             "cn",
             "begins with",
-            "action"
+            "action",
+            "(any)"
         );
 
         driver.clickButton(
@@ -272,6 +284,7 @@ public class TrainingScreenshots_Directory_SlideSet04 {
         Thread.sleep(500);
 
         driver.selectTabByComponentName("treepanel");
+        driver.selectFirstTreeNode();
 
     }
 }

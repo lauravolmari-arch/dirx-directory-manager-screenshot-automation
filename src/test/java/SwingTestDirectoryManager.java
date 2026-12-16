@@ -26,8 +26,16 @@ public class SwingTestDirectoryManager {
 
         driver.findMainWindow();
     }
+    @Ignore     
+    @Test
+    public void createScreenshotsDXDSlideSet01() throws Exception {
 
-    @Ignore
+        TrainingScreenshots_Directory_SlideSet01 screenshots =
+            new TrainingScreenshots_Directory_SlideSet01();
+
+        screenshots.runDXDSlideSet01Slide13Screenshot(driver);
+    }
+    @Ignore   
     @Test
     public void createScreenshotsDXDSlideSet03() throws Exception {
 
@@ -37,21 +45,20 @@ public class SwingTestDirectoryManager {
         screenshots.runDXDSlideSet03Slide18Screenshot(driver);
         screenshots.runDXDSlideSet03Slide19Screenshot(driver);
     }
- 
+    @Ignore 
     @Test
     public void createScreenshotsDXDSlideSet04() throws Exception {
 
         TrainingScreenshots_Directory_SlideSet04 screenshots =
             new TrainingScreenshots_Directory_SlideSet04();
 
-        //screenshots.runDXDSlideSet04Slide04Screenshot(driver);
-        //screenshots.runDXDSlideSet04Slide10Screenshot(driver);
-        //screenshots.runDXDSlideSet04Slide11Screenshot(driver);
-        //screenshots.runDXDSlideSet04Slide14Screenshot(driver);
-        //screenshots.runDXDSlideSet04Slide15_16_17Screenshot(driver);
+        screenshots.runDXDSlideSet04Slide04Screenshot(driver);
+        screenshots.runDXDSlideSet04Slide10Screenshot(driver);
+        screenshots.runDXDSlideSet04Slide11Screenshot(driver);
+        screenshots.runDXDSlideSet04Slide14Screenshot(driver);
+        screenshots.runDXDSlideSet04Slide15_16_17Screenshot(driver);
         screenshots.runDXDSlideSet04Slide18Screenshot(driver);
     }
- 
     @Ignore 
     @Test
     public void createScreenshotsDXDSlideSet06() throws Exception {
@@ -67,6 +74,16 @@ public class SwingTestDirectoryManager {
         screenshots.runDXDSlideSet06Slide13Screenshot(driver);
         screenshots.runDXDSlideSet06Slide14Screenshot(driver);
         screenshots.runDXDSlideSet06Slide18Screenshot(driver);
+    }
+
+    @Test 
+    public void createScreenshotsDXDSlideSet08() throws Exception {
+
+        TrainingScreenshots_Directory_SlideSet08 screenshots =
+            new TrainingScreenshots_Directory_SlideSet08();
+
+        //screenshots.runDXDSlideSet08Slide07Screenshot(driver);
+        screenshots.runDXDSlideSet08Slide08_09_10Screenshot(driver);
     }
 
     @Ignore 
