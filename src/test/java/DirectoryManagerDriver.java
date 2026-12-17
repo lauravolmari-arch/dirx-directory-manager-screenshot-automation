@@ -1731,6 +1731,7 @@ public class DirectoryManagerDriver {
         }
 
         robot.click(button);
+        robot.waitForIdle();
 
         System.out.println(
                 "Clicked button: " + buttonText
@@ -1839,6 +1840,92 @@ public class DirectoryManagerDriver {
 
         return null;
     }
+
+    public void clickButtonByTooltip(String tooltip) {
+
+        AbstractButton button = GuiActionRunner.execute(() -> {
+
+            List<AbstractButton> matches = new ArrayList<>();
+
+            findButtonsByTooltip(
+                getMainWindow(),
+                tooltip,
+                matches
+            );
+
+            if (matches.size() != 1) {
+                throw new IllegalStateException(
+                    "Expected exactly one visible button with tooltip '"
+                    + tooltip + "', found: " + matches.size()
+                );
+            }
+
+            return matches.get(0);
+        });
+
+        robot.click(button);
+        robot.waitForIdle();
+
+        System.out.println("Clicked button: " + tooltip);
+    }
+
+    public void resizeDialog(
+        String className,
+        int width,
+        int height,
+        int x,
+        int y) {
+
+        Window dialog = findVisibleWindowByClassName(className);
+
+        if (dialog == null) {
+            throw new IllegalStateException(
+                "Dialog not found: " + className
+            );
+        }
+
+        GuiActionRunner.execute(() -> {
+            dialog.setBounds(x, y, width, height);
+            dialog.validate();
+        });
+
+        robot.waitForIdle();
+
+        System.out.println(
+            "Resized dialog: " + className
+            + " to " + width + "x" + height
+            + " at (" + x + ", " + y + ")"
+        );
+    }
+
+    private void findButtonsByTooltip(
+            Component component,
+            String tooltip,
+            List<AbstractButton> matches) {
+
+        if (component == null || !component.isShowing()) {
+            return;
+        }
+
+        if (component instanceof AbstractButton) {
+            AbstractButton button = (AbstractButton) component;
+
+            if (tooltip.equals(button.getToolTipText())
+                    && button.isEnabled()) {
+
+                matches.add(button);
+            }
+        }
+
+        if (component instanceof Container) {
+            Container container = (Container) component;
+
+            for (Component child : container.getComponents()) {
+                findButtonsByTooltip(child, tooltip, matches);
+            }
+        }
+    }
+
 
     public String getDisplayName(Object node) {
         if (node == null) {

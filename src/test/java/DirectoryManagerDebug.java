@@ -467,6 +467,41 @@ public class DirectoryManagerDebug {
         }
     }
 
+    public static void printButtons(Component component) {
+
+        GuiActionRunner.execute(() -> {
+            printButtonsRecursive(component);
+        });
+    }
+
+    private static void printButtonsRecursive(Component component) {
+
+        if (component == null) {
+            return;
+        }
+
+        if (component instanceof AbstractButton) {
+            AbstractButton button = (AbstractButton) component;
+
+            System.out.println(
+                "Button:"
+                + " class=" + button.getClass().getName()
+                + " | name=" + button.getName()
+                + " | text=" + button.getText()
+                + " | tooltip=" + button.getToolTipText()
+                + " | actionCommand=" + button.getActionCommand()
+                + " | enabled=" + button.isEnabled()
+            );
+        }
+
+        if (component instanceof Container) {
+            Container container = (Container) component;
+            for (Component child : container.getComponents()) {
+                printButtonsRecursive(child);
+            }
+        }
+    }
+
     public static void printKeyBindings(Component root) {
         if (root instanceof JComponent) {
             JComponent component = (JComponent) root;

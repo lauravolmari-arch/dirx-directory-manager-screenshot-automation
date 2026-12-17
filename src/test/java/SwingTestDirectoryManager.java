@@ -83,7 +83,9 @@ public class SwingTestDirectoryManager {
             new TrainingScreenshots_Directory_SlideSet08();
 
         //screenshots.runDXDSlideSet08Slide07Screenshot(driver);
-        screenshots.runDXDSlideSet08Slide08_09_10Screenshot(driver);
+        //screenshots.runDXDSlideSet08Slide08_09_10_11_12_13_14_15_16Screenshot(driver);
+        //screenshots.runDXDSlideSet08Slide17_18Screenshot(driver);
+        screenshots.runDXDSlideSet08Slide20Screenshot(driver);
     }
 
     @Ignore 
